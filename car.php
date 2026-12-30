@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['plate','make','model','year','mileage','last_service_mileage','last_service_date','driving_style'] as $f) $car[$f] = post($f);
     $year = filter_var($car['year'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>1950, 'max_range'=>date('Y') + 1]]);
     $km = filter_var($car['mileage'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>0, 'max_range'=>2000000]]);
-    $last = filter_var($car['last_service_mileage'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>0, 'max_range'=>2000000]]);
+    $last = filter_var($car['last_service_mileage'] ?: 0, FILTER_VALIDATE_INT, ['options'=>['min_range'=>0, 'max_range'=>2000000]]);
     $date = $car['last_service_date'];
     $parsed = DateTime::createFromFormat('!Y-m-d', $date);
     if ($car['plate'] === '' || $car['make'] === '' || $car['model'] === '' || $year === false || $km === false || $last === false
@@ -44,7 +44,7 @@ page_start($id ? 'Edit car' : 'Add a car', $error);
   <label>Model <input name="model" required maxlength="50" value="<?= e($car['model']) ?>"></label>
   <label>Year <input type="number" name="year" required min="1950" value="<?= e($car['year']) ?>"></label>
   <label>Current mileage (km) <input type="number" name="mileage" required min="0" value="<?= e($car['mileage']) ?>"></label>
-  <label>Mileage at last service (km) <input type="number" name="last_service_mileage" required min="0" value="<?= e($car['last_service_mileage']) ?>"></label>
+  <label>Mileage at last service (km, leave blank if never serviced) <input type="number" name="last_service_mileage" min="0" value="<?= e($car['last_service_mileage'] ?: '') ?>"></label>
   <label>Last service date (optional) <input type="date" name="last_service_date" value="<?= e($car['last_service_date']) ?>"></label>
   <label>Driving style <select name="driving_style">
     <?php foreach (['city','highway','mixed'] as $s): ?><option <?= $car['driving_style'] === $s ? 'selected' : '' ?>><?= $s ?></option><?php endforeach; ?>
