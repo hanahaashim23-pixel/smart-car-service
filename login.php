@@ -2,7 +2,7 @@
 require 'includes/bootstrap.php';
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $user = query('SELECT * FROM users WHERE email = ?', [strtolower(post('email'))])->fetch();
+    $user = query("SELECT * FROM users WHERE email = ? AND role = 'customer'", [strtolower(post('email'))])->fetch();
     if ($user && password_verify(post('password'), $user['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$user['id'];
